@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Beautiful Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* ====== RESET ====== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f2933, #020617);
+      color: #f9fafb;
+    }
+
+    /* ====== CALCULATOR WRAPPER ====== */
+    .calc-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .calc-title {
+      font-size: 1.4rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .calculator {
+      width: 330px;
+      max-width: 95vw;
+      padding: 1.5rem;
+      border-radius: 1.5rem;
+      background: rgba(15, 23, 42, 0.85);
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(148, 163, 184, 0.15);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* ====== DISPLAY ====== */
+    .display {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 64, 175, 0.4));
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      min-height: 80px;
+      overflow: hidden;
+    }
+
+    .display-small {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      min-height: 20px;
+    }
+
+    .display-main {
+      font-size: 2rem;
+      font-weight: 500;
+      word-wrap: break-word;
+      max-width: 100%;
+    }
+
+    /* ====== BUTTON GRID ====== */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      padding: 0.7rem 0.3rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      box-shadow:
+        0 10px 20px rgba(15, 23, 42, 0.7),
+        0 0 0 1px rgba(55, 65, 81, 0.5);
+      transition:
+        transform 120ms ease,
+        box-shadow 120ms ease,
+        background 120ms ease,
+        color 120ms ease;
+    }
+
+    button:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.6),
+        0 0 0 1px rgba(55, 65, 81, 0.6);
+    }
+
+    button:hover {
+      background: rgba(30, 64, 175, 0.4);
+    }
+
+    button.operator {
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.9), rgba(59, 130, 246, 0.9));
+      color: #eff6ff;
+      font-weight: 500;
+    }
+
+    button.operator:hover {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 1), rgba(96, 165, 250, 1));
+    }
+
+    button.operator.active {
+      box-shadow:
+        0 0 0 2px rgba(191, 219, 254, 0.8),
+        0 10px 20px rgba(37, 99, 235, 0.9);
+    }
+
+    button.secondary {
+      background: rgba(31, 41, 55, 0.9);
+      color: #fbbf24;
+    }
+
+    button.secondary:hover {
+      background: rgba(55, 65, 81, 1);
+    }
+
+    button.equal {
+      grid-column: span 2;
+      background: linear-gradient(145deg, #f97316, #fb923c);
+      color: #111827;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    button.equal:hover {
+      background: linear-gradient(145deg, #fb923c, #fdba74);
+    }
+
+    button.zero {
+      grid-column: span 2;
+    }
+
+    /* ====== FOOTER ====== */
+    .footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .footer span {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-wrapper">
+    <div class="calc-title">Yash Dwivedi</div>
+
+    <div class="calculator">
+      <div class="display">
+        <div class="display-small" id="previous-operation"></div>
+        <div class="display-main" id="current-value">0</div>
+      </div>
+
+      <div class="buttons">
+        <!-- Row 1 -->
+        <button class="secondary" data-action="clear">C</button>
+        <button class="secondary" data-action="backspace">⌫</button>
+        <button class="secondary" data-action="percent">%</button>
+        <button class="operator" data-operator="/">÷</button>
+
+        <!-- Row 2 -->
+        <button data-number="7">7</button>
+        <button data-number="8">8</button>
+        <button data-number="9">9</button>
+        <button class="operator" data-operator="*">×</button>
+
+        <!-- Row 3 -->
+        <button data-number="4">4</button>
+        <button data-number="5">5</button>
+        <button data-number="6">6</button>
+        <button class="operator" data-operator="-">−</button>
+
+        <!-- Row 4 -->
+        <button data-number="1">1</button>
+        <button data-number="2">2</button>
+        <button data-number="3">3</button>
+        <button class="operator" data-operator="+">+</button>
+
+        <!-- Row 5 -->
+        <button class="zero" data-number="0">0</button>
+        <button data-action="decimal">.</button>
+        <button class="equal" data-action="equals">=</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Tip: You can also use your keyboard (0-9, +, -, *, /, Enter, Backspace, Esc).</span>
+    </div>
+  </div>
+
+  <script>
+    const previousOperationEl = document.getElementById("previous-operation");
+    const currentValueEl = document.getElementById("current-value");
+    const buttons = document.querySelectorAll("button");
+    const operatorButtons = document.querySelectorAll("button.operator");
+
+    let currentValue = "0";
+    let previousValue = "";
+    let currentOperator = null;
+    let shouldResetCurrent = false;
+
+    function updateDisplay() {
+      currentValueEl.textContent = currentValue;
+      previousOperationEl.textContent =
+        previousValue && currentOperator
+          ? `${previousValue} ${currentOperator}`
+          : "";
+    }
+
+    function clearAll() {
+      currentValue = "0";
+      previousValue = "";
+      currentOperator = null;
+      shouldResetCurrent = false;
+      setActiveOperator(null);
+      updateDisplay();
+    }
+
+    function appendNumber(num) {
+      if (shouldResetCurrent) {
+        currentValue = "0";
+        shouldResetCurrent = false;
+      }
+      if (currentValue === "0" && num !== ".") {
+        currentValue = num;
+      } else {
+        currentValue += num;
+      }
+      updateDisplay();
+    }
+
+    function addDecimal() {
+      if (shouldResetCurrent) {
+        currentValue = "0";
+        shouldResetCurrent = false;
+      }
+      if (!currentValue.includes(".")) {
+        currentValue += ".";
+        updateDisplay();
+      }
+    }
+
+    function setActiveOperator(op) {
+      operatorButtons.forEach(btn => {
+        const buttonOp = btn.getAttribute("data-operator");
+        if (buttonOp === op) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function chooseOperator(op) {
+      if (currentOperator && !shouldResetCurrent) {
+        calculate();
+      }
+      previousValue = currentValue;
+      currentOperator = op;
+      shouldResetCurrent = true;
+      setActiveOperator(op);
+      updateDisplay();
+    }
+
+    function calculate() {
+      const prev = parseFloat(previousValue);
+      const curr = parseFloat(currentValue);
+
+      if (isNaN(prev) || isNaN(curr) || currentOperator === null) return;
+
+      let result;
+      switch (currentOperator) {
+        case "+":
+          result = prev + curr;
+          break;
+        case "-":
+          result = prev - curr;
+          break;
+        case "*":
+          result = prev * curr;
+          break;
+        case "/":
+          result = curr === 0 ? "Error" : prev / curr;
+          break;
+        default:
+          return;
+      }
+
+      currentValue = result.toString().length > 12
+        ? Number(result.toFixed(10)).toString()
+        : result.toString();
+
+      previousValue = "";
+      currentOperator = null;
+      shouldResetCurrent = true;
+      setActiveOperator(null);
+      updateDisplay();
+    }
+
+    function backspace() {
+      if (shouldResetCurrent) return;
+      if (currentValue.length <= 1) {
+        currentValue = "0";
+      } else {
+        currentValue = currentValue.slice(0, -1);
+      }
+      updateDisplay();
+    }
+
+    function percent() {
+      const curr = parseFloat(currentValue);
+      if (isNaN(curr)) return;
+      currentValue = (curr / 100).toString();
+      updateDisplay();
+    }
+
+    // Attach button events
+    buttons.forEach(btn => {
+      const number = btn.getAttribute("data-number");
+      const operator = btn.getAttribute("data-operator");
+      const action = btn.getAttribute("data-action");
+
+      if (number !== null) {
+        btn.addEventListener("click", () => appendNumber(number));
+      }
+
+      if (operator !== null) {
+        btn.addEventListener("click", () => chooseOperator(operator));
+      }
+
+      if (action === "clear") {
+        btn.addEventListener("click", clearAll);
+      }
+
+      if (action === "backspace") {
+        btn.addEventListener("click", backspace);
+      }
+
+      if (action === "percent") {
+        btn.addEventListener("click", percent);
+      }
+
+      if (action === "decimal") {
+        btn.addEventListener("click", addDecimal);
+      }
+
+      if (action === "equals") {
+        btn.addEventListener("click", calculate);
+      }
+    });
+
+    // Keyboard support
+    window.addEventListener("keydown", (e) => {
+      const key = e.key;
+
+      if (/\d/.test(key)) {
+        appendNumber(key);
+      } else if (key === ".") {
+        addDecimal();
+      } else if (key === "+" || key === "-" || key === "*" || key === "/") {
+        chooseOperator(key);
+      } else if (key === "Enter" || key === "=") {
+        e.preventDefault();
+        calculate();
+      } else if (key === "Backspace") {
+        backspace();
+      } else if (key === "Delete" || key === "Escape") {
+        clearAll();
+      } else if (key === "%") {
+        percent();
+      }
+    });
+
+    // Initial display
+    updateDisplay();
+  </script>
+</body>
+</html>
